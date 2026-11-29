@@ -1,0 +1,406 @@
+import {useEffect, useMemo, useRef, useState} from 'react';
+import {Image as ImageIcon, Send, X} from 'lucide-react';
+import {useApp} from '../state';
+
+/* ------------------------------------------------------------------ */
+/* Config                                                              */
+/* ------------------------------------------------------------------ */
+
+const API_URL = 'https://api.anthropic.com/v1/messages';
+const MODEL = (import.meta.env.VITE_ANTHROPIC_MODEL as string) || 'claude-sonnet-4-5';
+const API_KEY = import.meta.env.VITE_ANTHROPIC_API_KEY as string | undefined;
+
+/* ------------------------------------------------------------------ */
+/* Robot-with-shield mascot                                            */
+/* ------------------------------------------------------------------ */
+
+export function RobotShield({size = 44}: {size?: number}) {
+  return (
+    <svg viewBox="0 0 120 120" width={size} height={size} aria-hidden="true">
+      {/* antenna */}
+      <circle cx="60" cy="14" r="4" fill="#f7dc6a" stroke="#16140f" strokeWidth="2" />
+      <line x1="60" y1="18" x2="60" y2="30" stroke="#16140f" strokeWidth="2" strokeLinecap="round" />
+      {/* head */}
+      <rect x="28" y="30" width="64" height="48" rx="12" fill="#3a4df7" stroke="#16140f" strokeWidth="2.5" />
+      {/* side ears */}
+      <rect x="18" y="46" width="12" height="16" rx="4" fill="#2433c9" stroke="#16140f" strokeWidth="2" />
+      <rect x="90" y="46" width="12" height="16" rx="4" fill="#2433c9" stroke="#16140f" strokeWidth="2" />
+      {/* face screen */}
+      <rect x="36" y="40" width="48" height="28" rx="8" fill="#16140f" />
+      {/* eyes */}
+      <circle cx="50" cy="52" r="3.4" fill="#f7dc6a" />
+      <circle cx="70" cy="52" r="3.4" fill="#f7dc6a" />
+      {/* smile */}
+      <path d="M50 60 Q60 68 70 60" stroke="#f7dc6a" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+      {/* body */}
+      <path d="M38 78 Q38 100 60 102 Q82 100 82 78 Z" fill="#3a4df7" stroke="#16140f" strokeWidth="2.5" />
+      {/* shield */}
+      <path
+        d="M60 72 L82 80 Q82 98 60 110 Q38 98 38 80 Z"
+        fill="#f3b6d3"
+        stroke="#16140f"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
+      <path d="M53 88 L58 94 L68 82" stroke="#16140f" strokeWidth="2.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Types                                                               */
+/* ------------------------------------------------------------------ */
+
+type TextBlock = {type: 'text'; text: string};
+type ImageBlock = {
+  type: 'image';
+  source: {type: 'base64'; media_type: string; data: string};
+};
+type ContentBlock = TextBlock | ImageBlock;
+
+interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: ContentBlock[];
+  /** For UI display when the user attached an image. */
+  preview?: string;
+}
+
+const GREETING = 'Hi! I am ShieldWise, here to protect you! How may I help you today?';
+
+/* ------------------------------------------------------------------ */
+/* Main chatbot                                                         */
+/* ------------------------------------------------------------------ */
+
+interface Props {
+  onGuideUpdates: (updates: Record<string, string[]>) => void;
+}
+
+export function ShieldWise({onGuideUpdates}: Props) {
+  const {persona, value, baseline, policies, done} = useApp();
+
+  const systemPrompt = useMemo(() => buildSystemPrompt({persona, value, baseline, policies, done}), [persona, value, baseline, policies, done]);
+
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState('');
+  const [pendingImage, setPendingImage] = useState<{data: string; media_type: string; preview: string} | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages, busy]);
+
+  function reset() {
+    setMessages([]);
+    setInput('');
+    setPendingImage(null);
+    setError(null);
+  }
+
+  async function handleImage(file: File) {
+    if (!file.type.startsWith('image/')) {
+      setError('Please upload an image file.');
+      return;
+    }
+    const data = await fileToBase64(file);
+    setPendingImage({data, media_type: file.type, preview: `data:${file.type};base64,${data}`});
+  }
+
+  async function send() {
+    const trimmed = input.trim();
+    if (!trimmed && !pendingImage) return;
+    if (busy) return;
+
+    // Handle the "I'm done learning!" reset trigger.
+    if (/^\s*i['’]?m\s+done\s+learning!?\s*$/i.test(trimmed)) {
+      if (messages.length > 0) {
+        await generateGuideUpdates(messages, systemPrompt).then(onGuideUpdates).catch(() => {});
+      }
+      reset();
+      return;
+    }
+
+    const userBlocks: ContentBlock[] = [];
+    if (pendingImage) {
+      userBlocks.push({
+        type: 'image',
+        source: {type: 'base64', media_type: pendingImage.media_type, data: pendingImage.data},
+      });
+      if (!trimmed) {
+        userBlocks.push({
+          type: 'text',
+          text: 'Please look at this image, pull out any insurance terms you can see, and explain each one briefly.',
+        });
+      }
+    }
+    if (trimmed) userBlocks.push({type: 'text', text: trimmed});
+
+    const userMsg: ChatMessage = {role: 'user', content: userBlocks, preview: pendingImage?.preview};
+    const nextHistory = [...messages, userMsg];
+
+    setMessages(nextHistory);
+    setInput('');
+    setPendingImage(null);
+    setBusy(true);
+    setError(null);
+
+    try {
+      const reply = await callClaude(nextHistory, systemPrompt);
+      setMessages(h => [...h, {role: 'assistant', content: [{type: 'text', text: reply}]}]);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : 'Something went wrong.';
+      setError(msg);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="card sw-chat s12" aria-labelledby="sw-h">
+      <div className="sw-head">
+        <RobotShield size={52} />
+        <div>
+          <h2 id="sw-h">ShieldWise</h2>
+          <p className="sub" style={{marginTop: 2}}>
+            Your friendly policy guide. Ask a question, upload a declarations page, or say “I’m done learning!” to reset.
+          </p>
+        </div>
+      </div>
+
+      <div ref={scrollRef} className="sw-scroll" role="log" aria-live="polite">
+        <Bubble role="assistant">
+          <RobotShield size={28} />
+          <span>{GREETING}</span>
+        </Bubble>
+
+        {messages.map((m, i) => (
+          <Bubble key={i} role={m.role}>
+            {m.role === 'assistant' && <RobotShield size={28} />}
+            <div>
+              {m.preview && (
+                <img src={m.preview} alt="Uploaded" className="sw-thumb" />
+              )}
+              {m.content.map((b, j) =>
+                b.type === 'text' ? <p key={j} style={{margin: 0, whiteSpace: 'pre-wrap'}}>{b.text}</p> : null,
+              )}
+            </div>
+          </Bubble>
+        ))}
+
+        {busy && (
+          <Bubble role="assistant">
+            <RobotShield size={28} />
+            <span className="sw-typing" aria-label="ShieldWise is typing">
+              <i /><i /><i />
+            </span>
+          </Bubble>
+        )}
+
+        {error && (
+          <p className="sw-error" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+
+      {pendingImage && (
+        <div className="sw-attached">
+          <img src={pendingImage.preview} alt="Attached preview" />
+          <span>Image ready to send</span>
+          <button type="button" className="sw-x" onClick={() => setPendingImage(null)} aria-label="Remove image">
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
+      <form
+        className="sw-input"
+        onSubmit={e => {
+          e.preventDefault();
+          void send();
+        }}>
+        <button
+          type="button"
+          className="sw-icon-btn"
+          onClick={() => fileRef.current?.click()}
+          disabled={busy}
+          aria-label="Upload an image">
+          <ImageIcon size={18} />
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={e => {
+            const f = e.target.files?.[0];
+            if (f) void handleImage(f);
+            e.target.value = '';
+          }}
+        />
+        <input
+          type="text"
+          placeholder={pendingImage ? 'Add a note (optional) and press send…' : 'Ask ShieldWise anything…'}
+          value={input}
+          onChange={e => setInput(e.target.value)}
+          disabled={busy}
+          aria-label="Message ShieldWise"
+        />
+        <button type="submit" className="sw-icon-btn send" disabled={busy || (!input.trim() && !pendingImage)} aria-label="Send">
+          <Send size={18} />
+        </button>
+      </form>
+    </section>
+  );
+}
+
+function Bubble({role, children}: {role: 'user' | 'assistant'; children: React.ReactNode}) {
+  return <div className={`sw-bubble sw-${role}`}>{children}</div>;
+}
+
+/* ------------------------------------------------------------------ */
+/* Prompting                                                           */
+/* ------------------------------------------------------------------ */
+
+interface Ctx {
+  persona: ReturnType<typeof useApp>['persona'];
+  value: number;
+  baseline: number;
+  policies: ReturnType<typeof useApp>['policies'];
+  done: ReturnType<typeof useApp>['done'];
+}
+
+function buildSystemPrompt({persona, value, baseline, policies, done}: Ctx): string {
+  const biz = persona.business;
+  const cats = persona.categories
+    .map(c => `  • ${c.name} (${c.short}): base multiplier ${c.base}, typical loss ${c.typicalLoss.toLocaleString('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 0})}, covered by [${c.coveredBy.join(', ') || 'nothing yet'}]`)
+    .join('\n');
+  const pols = policies.map(p => `  • ${p.name} with ${p.carrier}: limit $${p.limit.toLocaleString()}, deductible $${p.deductible.toLocaleString()}, premium $${p.premium.toLocaleString()}/yr`).join('\n');
+  const gaps = persona.gaps.map(g => `  • ${g.title} — ${g.why}`).join('\n');
+  const actionsDone = [...done].join(', ') || 'none yet';
+
+  return [
+    'You are ShieldWise, a friendly, encouraging insurance literacy coach built into the ShieldWise app.',
+    '',
+    `You are helping ${biz.name}, a ${biz.industry} company in ${biz.city} (${biz.descriptor}). They have ${biz.employees} employees and ${biz.revenue}. Peer group: ${biz.peerGroup}.`,
+    '',
+    `Their current overall risk score is ${value.toFixed(2)} vs a peer baseline of ${baseline.toFixed(2)} (lower is better).`,
+    '',
+    'Risk categories:',
+    cats,
+    '',
+    'Current policies:',
+    pols || '  (none)',
+    '',
+    'Known coverage gaps:',
+    gaps || '  (none noted)',
+    '',
+    `Actions already completed in app: ${actionsDone}.`,
+    '',
+    'Rules for every reply:',
+    '1. Keep each reply under 50 words. Never cut off mid-sentence; if you cannot fit it, trim details, not grammar.',
+    '2. Give a plain-English definition first, then one short line tying it to their business or risk score when it helps.',
+    '3. If the user uploads an image, scan it for insurance terms (deductible, sublimit, aggregate, retention, retro date, exclusions, etc.), pick the most important two or three, and explain each in one short sentence.',
+    '4. After you answer, check understanding with a brief follow-up question like “Does that make sense?” or “Want me to give an example?”',
+    '5. Be warm, concrete, and never use jargon without unpacking it.',
+  ].join('\n');
+}
+
+/* ------------------------------------------------------------------ */
+/* API                                                                 */
+/* ------------------------------------------------------------------ */
+
+async function callClaude(history: ChatMessage[], system: string): Promise<string> {
+  if (!API_KEY) {
+    throw new Error(
+      'Missing VITE_ANTHROPIC_API_KEY. Add it to a .env.local file at the repo root and restart `npm run dev`.',
+    );
+  }
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-api-key': API_KEY,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify({
+      model: MODEL,
+      max_tokens: 400,
+      system,
+      messages: history.map(m => ({role: m.role, content: m.content})),
+    }),
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`Claude API error ${res.status}: ${text.slice(0, 200)}`);
+  }
+  const data = await res.json();
+  const text = Array.isArray(data.content)
+    ? data.content.filter((b: {type: string}) => b.type === 'text').map((b: {text: string}) => b.text).join('\n').trim()
+    : '';
+  return text || 'Sorry, I couldn’t generate a reply.';
+}
+
+async function generateGuideUpdates(history: ChatMessage[], system: string): Promise<Record<string, string[]>> {
+  const transcript = history
+    .map(m => {
+      const text = m.content.filter((b): b is TextBlock => b.type === 'text').map(b => b.text).join(' ');
+      const hasImg = m.content.some(b => b.type === 'image');
+      return `${m.role.toUpperCase()}: ${hasImg ? '[uploaded an image] ' : ''}${text}`;
+    })
+    .join('\n');
+
+  const prompt = `The user just finished a learning session. Based on what they asked and what you explained, update the Learn page guides so the bullets reflect what they just learned.
+
+Here is the conversation:
+${transcript}
+
+Return ONLY a JSON object with this exact shape (no prose, no code fences):
+{
+  "cyber-101": ["point 1", "point 2", "point 3"],
+  "eo-101": ["point 1", "point 2", "point 3"],
+  "renewal": ["point 1", "point 2", "point 3"]
+}
+
+Each bullet must be under 22 words, plain English, and anchored to something that came up in the conversation when possible. If a guide was never touched, keep its bullets general but polished. Exactly 3 bullets per guide.`;
+
+  const raw = await callClaude(
+    [{role: 'user', content: [{type: 'text', text: prompt}]}],
+    system + '\n\nFor THIS reply only, ignore the 50-word limit and output JSON exactly as instructed.',
+  );
+  const match = raw.match(/\{[\s\S]*\}/);
+  if (!match) return {};
+  try {
+    const parsed = JSON.parse(match[0]) as Record<string, string[]>;
+    const out: Record<string, string[]> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (Array.isArray(v) && v.every(x => typeof x === 'string')) out[k] = v.slice(0, 5);
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Utils                                                               */
+/* ------------------------------------------------------------------ */
+
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      const comma = result.indexOf(',');
+      resolve(comma >= 0 ? result.slice(comma + 1) : result);
+    };
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
