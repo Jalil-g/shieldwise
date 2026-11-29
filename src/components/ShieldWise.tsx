@@ -71,11 +71,22 @@ const GREETING = 'Hi! I am ShieldWise, here to protect you! How may I help you t
 /* Main chatbot                                                         */
 /* ------------------------------------------------------------------ */
 
-interface Props {
-  onGuideUpdates: (updates: Record<string, string[]>) => void;
+export interface GlossaryUpdate {
+  term: string;
+  def: string;
+  yours?: string;
 }
 
-export function ShieldWise({onGuideUpdates}: Props) {
+export interface LearnUpdates {
+  guides?: Record<string, string[]>;
+  glossary?: GlossaryUpdate[];
+}
+
+interface Props {
+  onLearnUpdates: (updates: LearnUpdates) => void;
+}
+
+export function ShieldWise({onLearnUpdates}: Props) {
   const {persona, value, baseline, policies, done} = useApp();
 
   const systemPrompt = useMemo(() => buildSystemPrompt({persona, value, baseline, policies, done}), [persona, value, baseline, policies, done]);
@@ -118,7 +129,15 @@ export function ShieldWise({onGuideUpdates}: Props) {
     // Handle the "I'm done learning!" reset trigger.
     if (/^\s*i['’]?m\s+done\s+learning!?\s*$/i.test(trimmed)) {
       if (messages.length > 0) {
-        await generateGuideUpdates(messages, systemPrompt).then(onGuideUpdates).catch(() => {});
+        setBusy(true);
+        try {
+          const updates = await generateLearnUpdates(messages, systemPrompt);
+          onLearnUpdates(updates);
+        } catch {
+          /* ignore — still reset */
+        } finally {
+          setBusy(false);
+        }
       }
       reset();
       return;
@@ -302,11 +321,12 @@ function buildSystemPrompt({persona, value, baseline, policies, done}: Ctx): str
     `Actions already completed in app: ${actionsDone}.`,
     '',
     'Rules for every reply:',
-    '1. Keep each reply under 50 words. Never cut off mid-sentence; if you cannot fit it, trim details, not grammar.',
-    '2. Give a plain-English definition first, then one short line tying it to their business or risk score when it helps.',
-    '3. If the user uploads an image, scan it for insurance terms (deductible, sublimit, aggregate, retention, retro date, exclusions, etc.), pick the most important two or three, and explain each in one short sentence.',
-    '4. After you answer, check understanding with a brief follow-up question like “Does that make sense?” or “Want me to give an example?”',
-    '5. Be warm, concrete, and never use jargon without unpacking it.',
+    '1. Hard limit: 50 words total, including your follow-up question. Count before you send. If you run long, cut detail, not grammar.',
+    '2. Plain text only. No markdown, no asterisks, no bold, no bullet characters. Use short sentences separated by line breaks.',
+    '3. Give a plain-English definition first, then one short line tying it to their business or risk score when it helps.',
+    '4. If the user uploads an image, pick the two or three most important insurance terms you can see (deductible, sublimit, aggregate, retention, retro date, exclusions, etc.) and explain each in one short sentence.',
+    '5. End with a brief check like "Does that make sense?" or "Want an example?" — this is part of the 50-word cap.',
+    '6. Be warm, concrete, and never use jargon without unpacking it.',
   ].join('\n');
 }
 
@@ -347,7 +367,7 @@ async function callClaude(history: ChatMessage[], system: string): Promise<strin
   return text || 'Sorry, I couldn’t generate a reply.';
 }
 
-async function generateGuideUpdates(history: ChatMessage[], system: string): Promise<Record<string, string[]>> {
+async function generateLearnUpdates(history: ChatMessage[], system: string): Promise<LearnUpdates> {
   const transcript = history
     .map(m => {
       const text = m.content.filter((b): b is TextBlock => b.type === 'text').map(b => b.text).join(' ');
@@ -356,19 +376,28 @@ async function generateGuideUpdates(history: ChatMessage[], system: string): Pro
     })
     .join('\n');
 
-  const prompt = `The user just finished a learning session. Based on what they asked and what you explained, update the Learn page guides so the bullets reflect what they just learned.
+  const prompt = `The user just finished a learning session. Rewrite the Learn page so it reflects what they just asked and learned.
 
 Here is the conversation:
 ${transcript}
 
-Return ONLY a JSON object with this exact shape (no prose, no code fences):
+Return ONLY a JSON object with this exact shape (no prose, no code fences, no markdown):
 {
-  "cyber-101": ["point 1", "point 2", "point 3"],
-  "eo-101": ["point 1", "point 2", "point 3"],
-  "renewal": ["point 1", "point 2", "point 3"]
+  "guides": {
+    "cyber-101": ["point 1", "point 2", "point 3"],
+    "eo-101": ["point 1", "point 2", "point 3"],
+    "renewal": ["point 1", "point 2", "point 3"]
+  },
+  "glossary": [
+    {"term": "Sublimit", "def": "updated plain-English definition", "yours": "optional one-line note tying to their policy"},
+    {"term": "New term from the conversation", "def": "definition", "yours": "note"}
+  ]
 }
 
-Each bullet must be under 22 words, plain English, and anchored to something that came up in the conversation when possible. If a guide was never touched, keep its bullets general but polished. Exactly 3 bullets per guide.`;
+Rules:
+- Each guide bullet: under 22 words, plain English, anchored to the conversation when possible. Exactly 3 bullets per guide.
+- Guides never discussed: polish the existing bullets, keep them relevant to a B2B SaaS SMB.
+- Glossary: include ONLY terms the user asked about or that appeared in an uploaded image. Reuse existing terms (Deductible, Sublimit, Aggregate limit, Claims-made, Retroactive date, Waiting period, Exclusion, Premium, First-party vs third-party, Dependent business interruption) when they match — the Learn page will overwrite the old definition. Add new terms that came up. 2 to 8 glossary entries. Definitions under 25 words. "yours" is optional, under 20 words, only when it ties to the user's actual policy or risk.`;
 
   const raw = await callClaude(
     [{role: 'user', content: [{type: 'text', text: prompt}]}],
@@ -377,10 +406,20 @@ Each bullet must be under 22 words, plain English, and anchored to something tha
   const match = raw.match(/\{[\s\S]*\}/);
   if (!match) return {};
   try {
-    const parsed = JSON.parse(match[0]) as Record<string, string[]>;
-    const out: Record<string, string[]> = {};
-    for (const [k, v] of Object.entries(parsed)) {
-      if (Array.isArray(v) && v.every(x => typeof x === 'string')) out[k] = v.slice(0, 5);
+    const parsed = JSON.parse(match[0]) as {guides?: Record<string, string[]>; glossary?: GlossaryUpdate[]};
+    const out: LearnUpdates = {};
+    if (parsed.guides && typeof parsed.guides === 'object') {
+      const g: Record<string, string[]> = {};
+      for (const [k, v] of Object.entries(parsed.guides)) {
+        if (Array.isArray(v) && v.every(x => typeof x === 'string')) g[k] = v.slice(0, 5);
+      }
+      out.guides = g;
+    }
+    if (Array.isArray(parsed.glossary)) {
+      out.glossary = parsed.glossary
+        .filter(e => e && typeof e.term === 'string' && typeof e.def === 'string')
+        .map(e => ({term: e.term.trim(), def: e.def.trim(), yours: e.yours?.trim() || undefined}))
+        .slice(0, 12);
     }
     return out;
   } catch {
