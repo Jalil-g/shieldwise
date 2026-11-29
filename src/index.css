@@ -1931,7 +1931,60 @@
   .sw-icon-btn.send:hover:not(:disabled) { filter: brightness(1.05); }
   .sw-icon-btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .guide-updated { display: inline-flex; align-items: center; gap: 4px; color: var(--blue-ink); font-weight: 600; }
+
+  /* Suggested prompt chips */
+  .sw-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 4px 2px 0; }
+  .sw-chips-label { font-size: 13px; color: var(--muted); margin-right: 4px; }
+  .sw-chip { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px; background: var(--inner); border: 1px solid var(--border); color: var(--ink); font-size: 13px; font-family: var(--body); cursor: pointer; transition: background .15s, transform .15s var(--ease); }
+  .sw-chip:hover:not(:disabled) { background: var(--track); transform: translateY(-1px); }
+  .sw-chip:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Scholar badge */
+  .sw-badge { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; padding: 3px 9px; background: var(--yellow); color: #16140f; border-radius: 999px; font-size: 12px; font-weight: 700; font-family: var(--body); letter-spacing: 0; vertical-align: middle; }
+
+  /* Quiz UI */
+  .sw-quiz { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; align-self: stretch; }
+  .sw-quiz-q { margin: 0; font-size: 14.5px; line-height: 1.4; text-wrap: pretty; }
+  .sw-quiz-opts { display: flex; flex-direction: column; gap: 6px; }
+  .sw-quiz-opt { text-align: left; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--inner); color: var(--ink); font-family: var(--body); font-size: 14px; cursor: pointer; transition: background .15s, border-color .15s, transform .15s var(--ease); }
+  .sw-quiz-opt:hover { background: var(--track); border-color: var(--border-strong); transform: translateY(-1px); }
+  .sw-fresh { align-self: center; padding: 8px 18px; border-radius: 999px; background: var(--btn-bg); color: var(--btn-fg); border: none; font-family: var(--body); font-size: 13px; font-weight: 600; cursor: pointer; }
+
+  /* Checklist bullets */
+  .checklist { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .checklist li { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; position: relative; }
+  .checklist li .bullet-text { flex: 1; text-wrap: pretty; transition: opacity .2s; }
+  .checklist li.done .bullet-text { opacity: 0.55; text-decoration: line-through; text-decoration-color: var(--muted); }
+  .check-btn { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: transparent; cursor: pointer; flex-shrink: 0; margin-top: 2px; display: inline-flex; align-items: center; justify-content: center; color: #fff; transition: background .15s, border-color .15s, transform .15s var(--ease); padding: 0; }
+  .check-btn:hover { border-color: var(--ink); transform: scale(1.1); }
+  .check-btn.checked { background: var(--blue); border-color: var(--blue); }
+  .ask-chip { display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; background: transparent; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: 11px; font-weight: 600; font-family: var(--body); cursor: pointer; opacity: 0; transition: opacity .15s, background .15s, color .15s; flex-shrink: 0; margin-top: 1px; }
+  .checklist li:hover .ask-chip, .checklist li:focus-within .ask-chip, .ask-chip:focus { opacity: 1; }
+  .ask-chip:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+  /* Progress bar */
+  .guide-progress { position: absolute; top: 8px; left: 24px; right: 24px; height: 3px; background: var(--track); border-radius: 999px; overflow: hidden; }
+  .guide-progress-fill { height: 100%; border-radius: 999px; transition: width .35s var(--ease); }
+  .guide.learned { box-shadow: 0 0 0 1.5px var(--sage) inset; }
+  .learned-badge { display: inline-flex; align-items: center; gap: 3px; color: #2f6b1a; font-weight: 700; }
+  :root[data-theme='dark'] .learned-badge { color: #a9d894; }
+  .strike { text-decoration: line-through; color: var(--muted); }
+
+  /* Personalize button */
+  .personalize-btn { align-self: flex-start; margin-top: 12px; padding: 7px 12px; border-radius: 999px; background: transparent; border: 1px dashed var(--border-strong); color: var(--ink); font-size: 12.5px; font-family: var(--body); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: background .15s, border-color .15s; }
+  .personalize-btn:hover:not(:disabled) { background: var(--inner); border-style: solid; border-color: var(--blue); }
+  .personalize-btn:disabled { opacity: 0.6; cursor: wait; }
+
+  /* Streak + tip */
+  .streak-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 999px; background: var(--orange); color: #fff; font-size: 13px; font-weight: 700; font-family: var(--body); }
+  .tip-card { display: flex; align-items: flex-start; gap: 12px; padding: 14px 18px; background: var(--peri); border: 1px solid var(--border); }
+  .tip-card strong { font-family: var(--display); font-weight: 600; font-size: 15px; color: #16140f; }
+  .tip-card p { margin: 2px 0 0; font-size: 14px; color: #16140f; text-wrap: pretty; }
+  .tip-icon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.6); color: #16140f; flex-shrink: 0; }
+  .tip-close { margin-left: auto; background: transparent; border: none; color: #16140f; font-size: 22px; line-height: 1; cursor: pointer; padding: 0 4px; }
+
   @media (max-width: 960px) {
     .sw-bubble { max-width: 94%; }
+    .ask-chip { opacity: 1; }
   }
 }
