@@ -1,13 +1,15 @@
 import {useEffect, useState} from 'react';
 import {Link, useSearchParams} from 'react-router-dom';
-import {Clock, Plus, Search} from 'lucide-react';
+import {Clock, Plus, Search, Sparkles} from 'lucide-react';
 import {useApp} from '../state';
+import {ShieldWise} from '../components/ShieldWise';
 
 export function Learn() {
   const {persona, policies} = useApp();
   const [params] = useSearchParams();
   const focus = params.get('term');
   const [q, setQ] = useState('');
+  const [guideOverrides, setGuideOverrides] = useState<Record<string, string[]>>({});
   const terms = persona.glossary.filter(g => (g.term + ' ' + g.def).toLowerCase().includes(q.trim().toLowerCase()));
 
   useEffect(() => {
@@ -24,8 +26,12 @@ export function Learn() {
       </section>
 
       <div className="grid">
+        <ShieldWise onGuideUpdates={updates => setGuideOverrides(prev => ({...prev, ...updates}))} />
+
         {persona.guides.map(g => {
           const pol = policies.find(p => p.id === g.policy);
+          const points = guideOverrides[g.id] ?? g.points;
+          const updated = Boolean(guideOverrides[g.id]);
           return (
             <article key={g.id} className="card guide s4">
               <span className="guide-tab" style={{background: `var(--${g.tone})`}} aria-hidden="true" />
@@ -40,9 +46,17 @@ export function Learn() {
                 ) : (
                   ' · Before you buy'
                 )}
+                {updated && (
+                  <>
+                    {' · '}
+                    <span className="guide-updated">
+                      <Sparkles size={12} aria-hidden="true" /> Updated by ShieldWise
+                    </span>
+                  </>
+                )}
               </p>
               <ul>
-                {g.points.map(p => (
+                {points.map(p => (
                   <li key={p}>{p}</li>
                 ))}
               </ul>
