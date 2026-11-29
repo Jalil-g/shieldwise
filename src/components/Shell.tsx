@@ -6,6 +6,7 @@ import {createStaticSource} from '@astryxdesign/core/Typeahead';
 import {BookOpen, Check, ChevronsUpDown, FolderLock, Gauge, Home, Menu, Monitor, Moon, RotateCcw, Scale, Search, Sun, X} from 'lucide-react';
 import {useApp} from '../state';
 import {Logo} from './icons';
+import {FloatingShieldWise} from './FloatingShieldWise';
 import {PERSONAS, type Industry} from '../data';
 import {SHOP} from '../data/shop';
 import {mult} from '../lib/format';
@@ -232,6 +233,8 @@ export function Shell() {
           Prototype with sample data for {persona.business.name}. Carriers, quotes and scores are illustrative.
         </p>
       </main>
+
+      <FloatingShieldWise />
 
       <CommandPalette
         isOpen={searchOpen}

@@ -6,3 +6,5 @@ dist
 *.tsbuildinfo
 .impeccable/review
 .impeccable/distill
+.env.local
+.env.local
