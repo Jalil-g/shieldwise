@@ -1,0 +1,46 @@
+{
+  "_meta": {
+    "description": "18 unseen firms with their REAL market quotes, used for validation.",
+    "bar": "At least 14 of 18 predicted premiums within +/-25% of the real quote.",
+    "instructions": "Collect quotes for 18 firms your model has never seen. Fill in actual quoted premiums. Run validate.py."
+  },
+  "firms": [
+    {
+      "id": "H01",
+      "line": "cyber",
+      "industry": "saas_b2b",
+      "employees": 18,
+      "revenue_usd": 2500000,
+      "data_sensitivity": "pii_only",
+      "claims_last_5y": 0,
+      "security_controls": ["mfa_everywhere", "soc2_type_i"],
+      "real_quote_annual_usd": null,
+      "real_quote_source": "e.g. coverwallet.com, 2026-11-29"
+    },
+    {
+      "id": "H02",
+      "line": "cyber",
+      "industry": "fintech",
+      "employees": 35,
+      "revenue_usd": 6000000,
+      "data_sensitivity": "financial",
+      "claims_last_5y": 0,
+      "security_controls": ["mfa_everywhere", "soc2_type_ii", "pen_test_annual"],
+      "real_quote_annual_usd": null,
+      "real_quote_source": null
+    },
+    {
+      "id": "H03",
+      "line": "tech_eo",
+      "industry": "saas_b2b",
+      "employees": 22,
+      "revenue_usd": 3400000,
+      "contracts_profile": "some_uncapped",
+      "sla_commitments": "standard_99_9",
+      "claims_last_5y": 0,
+      "risk_controls": ["qa_pipeline", "staged_rollouts"],
+      "real_quote_annual_usd": null,
+      "real_quote_source": null
+    }
+  ]
+}

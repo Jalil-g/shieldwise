@@ -7,7 +7,7 @@ import {useApp} from '../state';
 /* ------------------------------------------------------------------ */
 
 const API_URL = 'https://api.anthropic.com/v1/messages';
-const MODEL = (import.meta.env.VITE_ANTHROPIC_MODEL as string) || 'claude-sonnet-4-5';
+const MODEL = (import.meta.env.VITE_ANTHROPIC_MODEL as string) || 'claude-sonnet-5-5';
 const API_KEY = import.meta.env.VITE_ANTHROPIC_API_KEY as string | undefined;
 
 /* ------------------------------------------------------------------ */
@@ -548,12 +548,14 @@ function buildSystemPrompt({persona, value, baseline, policies, done}: Ctx): str
     `Actions already completed in app: ${actionsDone}.`,
     '',
     'Rules for every reply:',
-    '1. Hard limit: 50 words total, including your follow-up question. Count before you send. If you run long, cut detail, not grammar.',
-    '2. Plain text only. No markdown, no asterisks, no bold, no bullet characters. Use short sentences separated by line breaks.',
+    '1. HARD LIMIT: under 60 words total, including any follow-up question. Count your words before sending. Never exceed this. If you cannot fit the answer in 60 words, cut details — never let a sentence trail off.',
+    '2. Finish every sentence you start. Never end mid-word or mid-thought. If you are running out of space, wrap up cleanly and stop.',
+    '3. Plain text only. No markdown, no asterisks, no bold, no bullet characters. Use short sentences separated by line breaks.',
     '3. Give a plain-English definition first, then one short line tying it to their business or risk score when it helps.',
     '4. If the user uploads an image, pick the two or three most important insurance terms you can see and explain each in one short sentence.',
-    '5. End with a brief check like "Does that make sense?" or "Want an example?" — this is part of the 50-word cap.',
+    '5. End with a brief check like "Does that make sense?" or "Want an example?" — counts toward the 60-word cap.',
     '6. Be warm, concrete, and never use jargon without unpacking it.',
+    '7. Renumbering above: reread rule 1. The 60-word cap is non-negotiable.',
   ].join('\n');
 }
 
@@ -561,7 +563,7 @@ function buildSystemPrompt({persona, value, baseline, policies, done}: Ctx): str
 /* API                                                                 */
 /* ------------------------------------------------------------------ */
 
-async function callClaude(history: ChatMessage[], system: string, maxTokens = 400): Promise<string> {
+async function callClaude(history: ChatMessage[], system: string, maxTokens = 800): Promise<string> {
   if (!API_KEY) {
     throw new Error(
       'Missing VITE_ANTHROPIC_API_KEY. Add it to a .env.local file at the repo root and restart `npm run dev`.',
