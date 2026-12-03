@@ -1807,7 +1807,9 @@
 
   @media (max-width: 1240px) {
     .risk-col { display: contents; }
-    .trend-card { grid-column: span 12; order: 3; }
+    /* Once the column dissolves, its cards sit in the 12-col grid: give them the full row. */
+    .risk-col > .card { grid-column: span 12; }
+    .trend-card { order: 3; }
   }
   @media (max-width: 600px) {
     .hello .btn.no-print { display: none; }
