@@ -565,11 +565,11 @@ function buildSystemPrompt({persona, value, baseline, policies, done}: Ctx): str
 
 async function callClaude(history: ChatMessage[], system: string, maxTokens = 800): Promise<string> {
   if (!API_KEY) {
-    // Dev builds get the setup hint; the public demo gets a plain explanation.
+    // Local dev with no key: the Vite dev server answers through the Claude
+    // Code login on this machine (dev/claudeSubscription.ts).
+    if (import.meta.env.DEV) return callLocalClaude(history, system);
     throw new Error(
-      import.meta.env.DEV
-        ? 'Missing VITE_ANTHROPIC_API_KEY. Add it to a .env.local file at the repo root and restart `npm run dev`.'
-        : 'Chat isn’t switched on in this online demo. The guides below still work, and you can run ShieldWise locally to try chat.',
+      'Chat isn’t switched on in this online demo. The guides below still work, and you can run ShieldWise locally to try chat.',
     );
   }
   const res = await fetch(API_URL, {
@@ -601,6 +601,17 @@ async function callClaude(history: ChatMessage[], system: string, maxTokens = 80
         .trim()
     : '';
   return text || 'Sorry, I couldn’t generate a reply.';
+}
+
+async function callLocalClaude(history: ChatMessage[], system: string): Promise<string> {
+  const res = await fetch('/api/claude', {
+    method: 'POST',
+    headers: {'content-type': 'application/json'},
+    body: JSON.stringify({system, model: MODEL, messages: history.map(m => ({role: m.role, content: m.content}))}),
+  });
+  const data = (await res.json().catch(() => ({}))) as {text?: string; error?: string};
+  if (!res.ok) throw new Error(data.error || `Local Claude error ${res.status}`);
+  return data.text?.trim() || 'Sorry, I couldn’t generate a reply.';
 }
 
 async function generateLearnUpdates(history: ChatMessage[], system: string): Promise<LearnUpdates> {
