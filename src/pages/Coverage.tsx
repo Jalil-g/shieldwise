@@ -1,5 +1,6 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {ArrowRight, BadgeCheck, Briefcase, Check as CheckIcon, ChevronDown, FileText, HardHat, Home as HomeIcon, Lock, Search as SearchIcon, Sparkles as SparklesIcon, Target, Trophy, Users, X as XIcon} from 'lucide-react';
+import {Dialog} from '@astryxdesign/core/Dialog';
+import {ArrowRight, BadgeCheck, Briefcase, Check as CheckIcon, ChevronDown, FileText, FileUp, HardHat, Home as HomeIcon, Lock, Search as SearchIcon, Sparkles as SparklesIcon, Target, Trophy, Users, X as XIcon} from 'lucide-react';
 import {useApp} from '../state';
 
 /* ====================================================================== */
@@ -323,6 +324,83 @@ function labelForRank(list: Ranked[], r: Ranked, i: number, sort: string): strin
 /* Small reusable UI pieces                                                */
 /* ====================================================================== */
 
+/** Small window for uploading a policy the app didn't find. Demo only: the file stays in the browser. */
+function UploadPolicyDialog({policy, onClose, onAdd}: {policy: string | null; onClose: () => void; onAdd: (fileName: string) => void}) {
+  const [file, setFile] = useState<File | null>(null);
+  const [error, setError] = useState('');
+  const [over, setOver] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (policy) {
+      setFile(null);
+      setError('');
+      setOver(false);
+    }
+  }, [policy]);
+
+  function pick(f: File | undefined) {
+    if (!f) return;
+    const isPdf = f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf');
+    if (!isPdf) {
+      setFile(null);
+      setError(`${f.name} isn’t a PDF. Choose the policy as a PDF file.`);
+      return;
+    }
+    setError('');
+    setFile(f);
+  }
+
+  return (
+    <Dialog isOpen={!!policy} onOpenChange={o => !o && onClose()} width={420} purpose="form" aria-label={`Upload your ${policy ?? ''} policy`}>
+      <div className="cv-up">
+        <div className="cv-up-head">
+          <div>
+            <h2 className="h3">Upload your {policy} policy</h2>
+            <p className="sub">ShieldWise reads it and adds it to your coverage. Declarations pages work best.</p>
+          </div>
+          <button type="button" className="round" aria-label="Close" onClick={onClose}>
+            <XIcon size={16} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div
+          className={'drop cv-up-drop' + (over ? ' over' : '')}
+          onDragOver={e => {
+            e.preventDefault();
+            setOver(true);
+          }}
+          onDragLeave={() => setOver(false)}
+          onDrop={e => {
+            e.preventDefault();
+            setOver(false);
+            pick(e.dataTransfer.files[0]);
+          }}>
+          <FileUp size={22} aria-hidden="true" />
+          {file ? (
+            <p className="cv-up-file"><FileText size={15} aria-hidden="true" /> <b>{file.name}</b></p>
+          ) : (
+            <p className="sub">Drop the PDF here, or</p>
+          )}
+          <input ref={input} type="file" accept="application/pdf,.pdf" hidden onChange={e => pick(e.target.files?.[0])} />
+          <button type="button" className="btn sm" onClick={() => input.current?.click()}>
+            {file ? 'Choose a different file' : 'Choose a PDF'}
+          </button>
+        </div>
+        {error && <p className="cv-up-err" role="alert">{error}</p>}
+
+        <div className="cv-up-foot">
+          <button type="button" className="link" onClick={onClose}>Cancel</button>
+          <button type="button" className="btn blue sm" disabled={!file} onClick={() => file && onAdd(file.name)}>
+            Add policy
+          </button>
+        </div>
+        <p className="fine">Demo: the file stays in your browser.</p>
+      </div>
+    </Dialog>
+  );
+}
+
 function Mono({q, size = 44}: {q: Quote; size?: number}) {
   return (
     <span className="cv-mono" style={{background: toneFor(q.id), width: size, height: size, fontSize: Math.round(size * 0.4)}} aria-hidden="true">
@@ -411,6 +489,7 @@ export function Coverage() {
   const [editOpen, setEditOpen] = useState(false);
   const [toast, setToast] = useState<string>('');
   const toastT = useRef<number | undefined>(undefined);
+  const [uploadFor, setUploadFor] = useState<string | null>(null);
 
   // Products with profile applied
   const products = useMemo(() => applyProfileToProducts(PRODUCTS, prof), [prof]);
@@ -654,7 +733,7 @@ export function Coverage() {
             {HAS.filter(([k]) => !pols.includes(k)).map(([k, l]) => (
               <div key={k} className="cv-pol cv-none">
                 <span className="cv-pol-main"><b>{l}</b><small>Not found in your documents</small></span>
-                <button type="button" className="cv-link" onClick={() => {setPols(ps => [...ps, k]); showToast('In the app you’d upload the policy and ShieldWise would read it.');}}>
+                <button type="button" className="cv-link" onClick={() => setUploadFor(k)}>
                   I have this
                 </button>
               </div>
@@ -668,6 +747,18 @@ export function Coverage() {
           </button>
         </div>
       </form>
+
+      <UploadPolicyDialog
+        policy={uploadFor ? HAS.find(([k]) => k === uploadFor)?.[1] ?? null : null}
+        onClose={() => setUploadFor(null)}
+        onAdd={fileName => {
+          const k = uploadFor;
+          if (!k) return;
+          setPols(ps => (ps.includes(k) ? ps : [...ps, k]));
+          setUploadFor(null);
+          showToast(`Added ${fileName}. ShieldWise will read it and fill in the details.`);
+        }}
+      />
 
       {toast && <div className="cv-toast" role="status">{toast}</div>}
     </>
