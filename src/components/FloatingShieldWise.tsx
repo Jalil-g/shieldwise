@@ -42,7 +42,8 @@ export function FloatingShieldWise() {
   const app = useApp();
   const [script, setScript] = useState<string[]>([]);
   const [idx, setIdx] = useState(0);
-  const [open, setOpen] = useState(true);
+  // Starts closed: tips appear only when someone clicks the avatar.
+  const [open, setOpen] = useState(false);
   const [waving, setWaving] = useState(false);
   const [thinking, setThinking] = useState(true);
   const navCounter = useRef(0);
@@ -52,7 +53,7 @@ export function FloatingShieldWise() {
     const s = getScript(location.pathname);
     setScript(s);
     setIdx(0);
-    setOpen(true);
+    setOpen(false);
     setThinking(true);
     const t = setTimeout(() => setThinking(false), 650);
     return () => clearTimeout(t);
