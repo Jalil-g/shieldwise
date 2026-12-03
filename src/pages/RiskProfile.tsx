@@ -1,5 +1,5 @@
-import {Link, useNavigate, useParams} from 'react-router-dom';
-import {ArrowDown, ArrowRight, ArrowUp, Check, ShieldAlert, ShieldCheck} from 'lucide-react';
+import {useNavigate, useParams} from 'react-router-dom';
+import {ArrowDown, ArrowUp, Check} from 'lucide-react';
 import {useToast} from '@astryxdesign/core/Toast';
 import {useApp} from '../state';
 import {Chip} from '../components/icons';
@@ -9,7 +9,7 @@ import {moneyShort, mult} from '../lib/format';
 import {PremiumEstimate} from '../components/PremiumEstimate';
 
 export function RiskProfile() {
-  const {persona, value, baseline, done, toggleAction, policies} = useApp();
+  const {persona, value, baseline, done, toggleAction} = useApp();
   const {cat} = useParams();
   const nav = useNavigate();
   const toast = useToast();
@@ -18,8 +18,6 @@ export function RiskProfile() {
   const sel = persona.categories.find(c => c.id === cat) ?? [...persona.categories].sort((a, z) => z.base * z.weight - a.base * a.weight)[0];
   const selVal = categoryValue(sel, persona, done);
   const acts = persona.actions.filter(a => a.category === sel.id);
-  const responders = policies.filter(p => sel.coveredBy.includes(p.id));
-  const gap = persona.gaps.find(g => g.category === sel.id);
 
   const onToggle = (id: string) => {
     const was = done.has(id);
@@ -163,45 +161,6 @@ export function RiskProfile() {
           )}
 
           <PremiumEstimate categoryId={sel.id} />
-
-          <h3 className="h3" style={{marginBottom: 10}}>
-            What pays if it happens
-          </h3>
-          {responders.length ? (
-            <div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
-              {responders.map(p => (
-                <Link key={p.id} to={`/policies/${p.id}`} className="rowcard">
-                  <ShieldCheck size={22} aria-hidden="true" />
-                  <span>
-                    <b>{p.name}</b>
-                    <small>
-                      {p.carrier} · {moneyShort(p.limit)} limit
-                    </small>
-                  </span>
-                  <ArrowRight size={18} aria-hidden="true" />
-                </Link>
-              ))}
-              {gap && (
-                <Link to="/coverage" className="rowcard" style={{background: 'color-mix(in srgb, var(--orange) 18%, var(--card))'}}>
-                  <ShieldAlert size={22} color="var(--orange)" aria-hidden="true" />
-                  <span>
-                    <b>{gap.title}</b>
-                    <small>About {moneyShort(gap.exposure)} you’d pay yourself in a typical bad event</small>
-                  </span>
-                  <ArrowRight size={18} aria-hidden="true" />
-                </Link>
-              )}
-            </div>
-          ) : (
-            <Link to="/coverage" className="rowcard" style={{background: 'color-mix(in srgb, var(--orange) 18%, var(--card))'}}>
-              <ShieldAlert size={22} color="var(--orange)" aria-hidden="true" />
-              <span>
-                <b>None of your policies cover this</b>
-                <small>{gap ? gap.fix : 'See options in Coverage & compare'}</small>
-              </span>
-              <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-          )}
         </section>
       </div>
     </>
