@@ -3,10 +3,11 @@
  * factor model. Mirrors scoring/validate.py so UI predictions match the Python
  * validation harness.
  *
- * Data: imported from benchmarks.json (starter) or multipliers.json (once fitted).
+ * Data: the fitted model in multipliers.json, written by scoring/fit_multipliers.py.
+ * Factors the fit didn't cover keep their benchmarks.json starter values.
  */
 
-import model from '../../scoring/benchmarks.json';
+import model from '../../scoring/multipliers.json';
 
 export type Line = 'cyber' | 'tech_eo';
 

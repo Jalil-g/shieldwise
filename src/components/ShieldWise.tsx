@@ -565,8 +565,11 @@ function buildSystemPrompt({persona, value, baseline, policies, done}: Ctx): str
 
 async function callClaude(history: ChatMessage[], system: string, maxTokens = 800): Promise<string> {
   if (!API_KEY) {
+    // Dev builds get the setup hint; the public demo gets a plain explanation.
     throw new Error(
-      'Missing VITE_ANTHROPIC_API_KEY. Add it to a .env.local file at the repo root and restart `npm run dev`.',
+      import.meta.env.DEV
+        ? 'Missing VITE_ANTHROPIC_API_KEY. Add it to a .env.local file at the repo root and restart `npm run dev`.'
+        : 'Chat isn’t switched on in this online demo. The guides below still work, and you can run ShieldWise locally to try chat.',
     );
   }
   const res = await fetch(API_URL, {
