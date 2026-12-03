@@ -61,7 +61,7 @@ export function PremiumEstimate({categoryId}: {categoryId: string}) {
         <span className="pe-ic" aria-hidden="true"><Calculator size={18} /></span>
         <div>
           <h3 id="pe-h" className="pe-title">What {productName} would likely cost you</h3>
-          <p className="pe-sub">Estimate for a $1M limit, from published industry averages</p>
+          <p className="pe-sub">Estimate for a $1M limit, from our pricing model (sample quotes)</p>
         </div>
         <div className="pe-price" aria-live="polite">
           <b>{money(shown)}</b>
