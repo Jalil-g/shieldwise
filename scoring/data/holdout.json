@@ -1,0 +1,289 @@
+{
+  "_meta": {
+    "description": "SYNTHETIC hold-out set (18 firms). Not real quotes. Replace before reporting Experiment 3.",
+    "bar": "At least 14 of 18 predicted premiums within +/-25% of the quote.",
+    "generator": "generate_synthetic.py, seed 518, noise sigma 0.12"
+  },
+  "firms": [
+    {
+      "id": "H01",
+      "line": "cyber",
+      "industry": "healthtech",
+      "employees": 30,
+      "revenue_usd": 400000,
+      "claims_last_5y": 0,
+      "data_sensitivity": "health",
+      "security_controls": [],
+      "real_quote_annual_usd": 5010,
+      "real_quote_source": "SYNTHETIC:carrier_B - not a real quote"
+    },
+    {
+      "id": "H02",
+      "line": "cyber",
+      "industry": "saas_b2b",
+      "employees": 60,
+      "revenue_usd": 400000,
+      "claims_last_5y": 0,
+      "data_sensitivity": "financial",
+      "security_controls": [
+        "iso27001",
+        "siem_monitoring",
+        "soc2_type_i",
+        "pen_test_annual"
+      ],
+      "real_quote_annual_usd": 2000,
+      "real_quote_source": "SYNTHETIC:carrier_D - not a real quote"
+    },
+    {
+      "id": "H03",
+      "line": "cyber",
+      "industry": "healthtech",
+      "employees": 85,
+      "revenue_usd": 25000000,
+      "claims_last_5y": 0,
+      "data_sensitivity": "health",
+      "security_controls": [
+        "backups_tested_annually",
+        "soc2_type_ii",
+        "mfa_everywhere",
+        "incident_response_plan"
+      ],
+      "real_quote_annual_usd": 12390,
+      "real_quote_source": "SYNTHETIC:carrier_A - not a real quote"
+    },
+    {
+      "id": "H04",
+      "line": "cyber",
+      "industry": "edtech",
+      "employees": 8,
+      "revenue_usd": 12000000,
+      "claims_last_5y": 0,
+      "data_sensitivity": "pii_only",
+      "security_controls": [
+        "soc2_type_ii",
+        "mfa_everywhere",
+        "pen_test_annual",
+        "edr_deployed"
+      ],
+      "real_quote_annual_usd": 2340,
+      "real_quote_source": "SYNTHETIC:carrier_A - not a real quote"
+    },
+    {
+      "id": "H05",
+      "line": "cyber",
+      "industry": "ecommerce",
+      "employees": 85,
+      "revenue_usd": 3400000,
+      "claims_last_5y": 0,
+      "data_sensitivity": "financial",
+      "security_controls": [
+        "siem_monitoring",
+        "edr_deployed",
+        "iso27001"
+      ],
+      "real_quote_annual_usd": 5420,
+      "real_quote_source": "SYNTHETIC:carrier_A - not a real quote"
+    },
+    {
+      "id": "H06",
+      "line": "cyber",
+      "industry": "saas_consumer",
+      "employees": 8,
+      "revenue_usd": 12000000,
+      "claims_last_5y": 1,
+      "data_sensitivity": "pii_only",
+      "security_controls": [
+        "mfa_everywhere",
+        "soc2_type_i",
+        "siem_monitoring"
+      ],
+      "real_quote_annual_usd": 4180,
+      "real_quote_source": "SYNTHETIC:carrier_A - not a real quote"
+    },
+    {
+      "id": "H07",
+      "line": "cyber",
+      "industry": "edtech",
+      "employees": 120,
+      "revenue_usd": 6000000,
+      "claims_last_5y": 0,
+      "data_sensitivity": "none",
+      "security_controls": [
+        "siem_monitoring",
+        "backups_tested_annually",
+        "incident_response_plan",
+        "soc2_type_ii"
+      ],
+      "real_quote_annual_usd": 2510,
+      "real_quote_source": "SYNTHETIC:carrier_A - not a real quote"
+    },
+    {
+      "id": "H08",
+      "line": "cyber",
+      "industry": "healthtech",
+      "employees": 85,
+      "revenue_usd": 900000,
+      "claims_last_5y": 0,
+      "data_sensitivity": "health",
+      "security_controls": [
+        "siem_monitoring",
+        "iso27001",
+        "soc2_type_i",
+        "mfa_everywhere"
+      ],
+      "real_quote_annual_usd": 7740,
+      "real_quote_source": "SYNTHETIC:carrier_D - not a real quote"
+    },
+    {
+      "id": "H09",
+      "line": "cyber",
+      "industry": "professional_services",
+      "employees": 30,
+      "revenue_usd": 12000000,
+      "claims_last_5y": 2,
+      "data_sensitivity": "pii_only",
+      "security_controls": [
+        "mfa_everywhere",
+        "backups_tested_annually",
+        "pen_test_annual",
+        "soc2_type_ii"
+      ],
+      "real_quote_annual_usd": 7170,
+      "real_quote_source": "SYNTHETIC:carrier_D - not a real quote"
+    },
+    {
+      "id": "H10",
+      "line": "cyber",
+      "industry": "healthtech",
+      "employees": 22,
+      "revenue_usd": 6000000,
+      "claims_last_5y": 0,
+      "data_sensitivity": "health",
+      "security_controls": [
+        "siem_monitoring",
+        "incident_response_plan",
+        "soc2_type_ii"
+      ],
+      "real_quote_annual_usd": 6880,
+      "real_quote_source": "SYNTHETIC:carrier_D - not a real quote"
+    },
+    {
+      "id": "H11",
+      "line": "cyber",
+      "industry": "saas_b2b",
+      "employees": 15,
+      "revenue_usd": 400000,
+      "claims_last_5y": 0,
+      "data_sensitivity": "pii_only",
+      "security_controls": [
+        "mfa_everywhere",
+        "soc2_type_ii",
+        "edr_deployed",
+        "backups_tested_annually"
+      ],
+      "real_quote_annual_usd": 900,
+      "real_quote_source": "SYNTHETIC:carrier_D - not a real quote"
+    },
+    {
+      "id": "H12",
+      "line": "cyber",
+      "industry": "edtech",
+      "employees": 120,
+      "revenue_usd": 6000000,
+      "claims_last_5y": 2,
+      "data_sensitivity": "pii_only",
+      "security_controls": [
+        "soc2_type_ii",
+        "edr_deployed",
+        "pen_test_annual",
+        "iso27001"
+      ],
+      "real_quote_annual_usd": 7390,
+      "real_quote_source": "SYNTHETIC:carrier_A - not a real quote"
+    },
+    {
+      "id": "H13",
+      "line": "tech_eo",
+      "industry": "consulting",
+      "employees": 35,
+      "revenue_usd": 15000000,
+      "claims_last_5y": 0,
+      "contracts_profile": "no_enterprise_contracts",
+      "sla_commitments": "standard_99_9",
+      "risk_controls": [],
+      "real_quote_annual_usd": 3200,
+      "real_quote_source": "SYNTHETIC:carrier_A - not a real quote"
+    },
+    {
+      "id": "H14",
+      "line": "tech_eo",
+      "industry": "saas_b2b",
+      "employees": 60,
+      "revenue_usd": 600000,
+      "claims_last_5y": 0,
+      "contracts_profile": "mostly_uncapped",
+      "sla_commitments": "no_sla",
+      "risk_controls": [],
+      "real_quote_annual_usd": 3670,
+      "real_quote_source": "SYNTHETIC:carrier_A - not a real quote"
+    },
+    {
+      "id": "H15",
+      "line": "tech_eo",
+      "industry": "consulting",
+      "employees": 22,
+      "revenue_usd": 1800000,
+      "claims_last_5y": 0,
+      "contracts_profile": "capped_liability",
+      "sla_commitments": "strict_99_95_plus",
+      "risk_controls": [
+        "incident_review_process"
+      ],
+      "real_quote_annual_usd": 2350,
+      "real_quote_source": "SYNTHETIC:carrier_D - not a real quote"
+    },
+    {
+      "id": "H16",
+      "line": "tech_eo",
+      "industry": "saas_b2b",
+      "employees": 12,
+      "revenue_usd": 15000000,
+      "claims_last_5y": 0,
+      "contracts_profile": "some_uncapped",
+      "sla_commitments": "standard_99_9",
+      "risk_controls": [
+        "staged_rollouts"
+      ],
+      "real_quote_annual_usd": 6070,
+      "real_quote_source": "SYNTHETIC:carrier_D - not a real quote"
+    },
+    {
+      "id": "H17",
+      "line": "tech_eo",
+      "industry": "consulting",
+      "employees": 60,
+      "revenue_usd": 15000000,
+      "claims_last_5y": 0,
+      "contracts_profile": "some_uncapped",
+      "sla_commitments": "standard_99_9",
+      "risk_controls": [],
+      "real_quote_annual_usd": 8670,
+      "real_quote_source": "SYNTHETIC:carrier_A - not a real quote"
+    },
+    {
+      "id": "H18",
+      "line": "tech_eo",
+      "industry": "saas_b2b",
+      "employees": 35,
+      "revenue_usd": 1800000,
+      "claims_last_5y": 1,
+      "contracts_profile": "capped_liability",
+      "sla_commitments": "standard_99_9",
+      "risk_controls": [
+        "qa_pipeline"
+      ],
+      "real_quote_annual_usd": 2440,
+      "real_quote_source": "SYNTHETIC:carrier_D - not a real quote"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+quote_id,collected_at,source,line,industry,employees,revenue_usd,data_sensitivity,claims_last_5y,uncapped_liability_contracts,contracts_profile,sla_commitments,security_controls,state,limit_usd,deductible_usd,annual_premium_usd,notes
+Q001,2026-11-29,hiscox.com,cyber,saas_b2b,10,1000000,pii_only,0,0,,standard_99_9,,CA,1000000,5000,1500,"BASELINE row — matches benchmarks.json baseline exactly"
+Q002,2026-11-29,hiscox.com,cyber,saas_b2b,10,1000000,financial,0,0,,standard_99_9,,CA,1000000,5000,2100,"Changed data_sensitivity only → fitted multiplier = 2100/1500 = 1.40"
+Q003,2026-11-29,hiscox.com,cyber,saas_b2b,25,1000000,pii_only,0,0,,standard_99_9,,CA,1000000,5000,1950,"Changed employees only → 1.30"
+Q004,2026-11-29,hiscox.com,cyber,saas_b2b,10,5000000,pii_only,0,0,,standard_99_9,,CA,1000000,5000,2175,"Changed revenue only → 1.45"
+Q005,2026-11-29,hiscox.com,cyber,fintech,10,1000000,pii_only,0,0,,standard_99_9,,CA,1000000,5000,2550,"Changed industry only → 1.70"
+Q006,2026-11-29,hiscox.com,cyber,saas_b2b,10,1000000,pii_only,0,0,,standard_99_9,mfa_everywhere,CA,1000000,5000,1320,"Added one security control → discount 0.88"

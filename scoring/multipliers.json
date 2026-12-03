@@ -1,0 +1,190 @@
+{
+  "_meta": {
+    "version": "0.3.0-fitted",
+    "fitted_from": "quotes.csv",
+    "counts": {
+      "cyber": {
+        "rows_used": 88,
+        "multipliers_fitted": 21
+      },
+      "tech_eo": {
+        "rows_used": 76,
+        "multipliers_fitted": 18
+      }
+    },
+    "rows_skipped": 0,
+    "note": "Multipliers not seen in the CSV keep their benchmarks.json starter values."
+  },
+  "lines": {
+    "cyber": {
+      "baseline": {
+        "description": "10-employee B2B SaaS, $1M ARR, PII only, no claims history, basic MFA",
+        "industry": "saas_b2b",
+        "employees": 10,
+        "revenue_usd": 1000000,
+        "data_sensitivity": "pii_only",
+        "claims_last_5y": 0,
+        "price_annual_usd": 1610
+      },
+      "multipliers": {
+        "industry": {
+          "saas_b2b": 1.0,
+          "saas_consumer": 1.152,
+          "ecommerce": 1.229,
+          "fintech": 1.649,
+          "healthtech": 2.296,
+          "edtech": 1.1,
+          "restaurant": 0.583,
+          "retail_brick_mortar": 0.8,
+          "professional_services": 0.95,
+          "manufacturing": 0.7,
+          "nonprofit": 0.75
+        },
+        "revenue_band": {
+          "under_500k": 0.742,
+          "500k_to_2m": 1.0,
+          "2m_to_10m": 1.439,
+          "10m_to_50m": 2.102,
+          "over_50m": 3.2
+        },
+        "employees_band": {
+          "1_9": 0.827,
+          "10_24": 1.0,
+          "25_49": 1.337,
+          "50_99": 1.602,
+          "100_plus": 2.15
+        },
+        "data_sensitivity": {
+          "none": 0.593,
+          "pii_only": 1.0,
+          "financial": 1.488,
+          "health": 2.095,
+          "government_regulated": 2.4
+        },
+        "claims_history": {
+          "none": 1.0,
+          "one_claim": 1.54,
+          "two_plus_claims": 2.139
+        },
+        "security_controls": {
+          "mfa_everywhere": 0.844,
+          "backups_tested_annually": 0.798,
+          "incident_response_plan": 0.95,
+          "soc2_type_i": 0.92,
+          "soc2_type_ii": 0.682,
+          "iso27001": 0.87,
+          "pen_test_annual": 0.837,
+          "siem_monitoring": 0.95,
+          "edr_deployed": 0.921
+        }
+      }
+    },
+    "tech_eo": {
+      "baseline": {
+        "description": "10-employee B2B SaaS, $1M ARR, no uncapped-liability contracts, no prior E&O claims",
+        "industry": "saas_b2b",
+        "employees": 10,
+        "revenue_usd": 1000000,
+        "uncapped_liability_contracts": 0,
+        "claims_last_5y": 0,
+        "price_annual_usd": 1540,
+        "contracts_profile": "capped_liability",
+        "sla_commitments": "standard_99_9"
+      },
+      "multipliers": {
+        "industry": {
+          "saas_b2b": 1.0,
+          "saas_consumer": 0.729,
+          "fintech": 1.416,
+          "healthtech": 1.826,
+          "edtech": 0.9,
+          "it_services": 1.1,
+          "consulting": 1.028,
+          "mobile_apps": 0.9
+        },
+        "revenue_band": {
+          "under_500k": 0.594,
+          "500k_to_2m": 1.0,
+          "2m_to_10m": 1.383,
+          "10m_to_50m": 2.256,
+          "over_50m": 3.6
+        },
+        "contracts_profile": {
+          "no_enterprise_contracts": 0.633,
+          "capped_liability": 1.0,
+          "some_uncapped": 1.337,
+          "mostly_uncapped": 1.632
+        },
+        "sla_commitments": {
+          "no_sla": 0.847,
+          "standard_99_9": 1.0,
+          "strict_99_95_plus": 1.231
+        },
+        "claims_history": {
+          "none": 1.0,
+          "one_claim": 1.532,
+          "two_plus_claims": 2.3
+        },
+        "risk_controls": {
+          "qa_pipeline": 0.867,
+          "staged_rollouts": 0.835,
+          "incident_review_process": 0.96,
+          "contract_review_counsel": 0.855
+        },
+        "employees_band": {
+          "1_9": 0.814,
+          "10_24": 1.0,
+          "25_49": 1.152,
+          "50_99": 1.35,
+          "100_plus": 1.6
+        }
+      }
+    }
+  },
+  "bands": {
+    "revenue_usd": [
+      {
+        "key": "under_500k",
+        "max": 500000
+      },
+      {
+        "key": "500k_to_2m",
+        "max": 2000000
+      },
+      {
+        "key": "2m_to_10m",
+        "max": 10000000
+      },
+      {
+        "key": "10m_to_50m",
+        "max": 50000000
+      },
+      {
+        "key": "over_50m",
+        "max": null
+      }
+    ],
+    "employees": [
+      {
+        "key": "1_9",
+        "max": 9
+      },
+      {
+        "key": "10_24",
+        "max": 24
+      },
+      {
+        "key": "25_49",
+        "max": 49
+      },
+      {
+        "key": "50_99",
+        "max": 99
+      },
+      {
+        "key": "100_plus",
+        "max": null
+      }
+    ]
+  }
+}

@@ -267,6 +267,29 @@ function QuotesStep({
   const cheapest = [...fits].sort((a, b) => a.price - b.price)[0]?.q.id;
   const toggle = (id: string) => setCompare(c => (c.includes(id) ? c.filter(x => x !== id) : c.length >= 3 ? c : [...c, id]));
 
+  // Ping ShieldWise to summarize this view when it opens
+  useEffect(() => {
+    const bestQuote = ranked.find(r => r.q.id === best);
+    const cheapestQuote = ranked.find(r => r.q.id === cheapest);
+    window.dispatchEvent(
+      new CustomEvent('shieldwise-summarize', {
+        detail: {
+          productName: product.name,
+          limit: moneyShort(needs.limit),
+          deductible: needs.deductible ? moneyShort(needs.deductible) : 'none',
+          musts: needs.must.map(k => product.mustHaves.find(m => m.key === k)?.label).filter(Boolean),
+          totalQuotes: ranked.length,
+          fitsCount: fits.length,
+          bestCarrier: bestQuote?.q.carrier,
+          bestPrice: bestQuote?.price,
+          cheapestCarrier: cheapestQuote?.q.carrier,
+          cheapestPrice: cheapestQuote?.price,
+        },
+      }),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <>
       <section className="card quote-bar" aria-label="Your needs and sorting">

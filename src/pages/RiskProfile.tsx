@@ -6,6 +6,7 @@ import {Chip} from '../components/icons';
 import {Diverge, TrendChart, useTween} from '../components/viz';
 import {actionImpact, bestCase, categoryValue} from '../lib/risk';
 import {moneyShort, mult} from '../lib/format';
+import {PremiumEstimate} from '../components/PremiumEstimate';
 
 export function RiskProfile() {
   const {persona, value, baseline, done, toggleAction, policies} = useApp();
@@ -160,6 +161,8 @@ export function RiskProfile() {
               </div>
             </>
           )}
+
+          <PremiumEstimate categoryId={sel.id} />
 
           <h3 className="h3" style={{marginBottom: 10}}>
             What pays if it happens
