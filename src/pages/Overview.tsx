@@ -18,8 +18,11 @@ export function Overview() {
 
   const actions = [...persona.actions].sort((a, z) => actionImpact(persona, z.id) - actionImpact(persona, a.id)).slice(0, 3);
   const renewal = [...policies].filter(p => daysUntil(p.renews) <= 90).sort((a, z) => a.renews.localeCompare(z.renews))[0];
-  const renewalHasGap =
-    !!renewal && persona.gaps.some(g => persona.categories.find(c => c.id === g.category)?.coveredBy.includes(renewal.id));
+  // Only the gaps this renewing policy is meant to cover, not every gap the business has.
+  const renewalGaps = renewal
+    ? persona.gaps.filter(g => persona.categories.find(c => c.id === g.category)?.coveredBy.includes(renewal.id))
+    : [];
+  const renewalHasGap = renewalGaps.length > 0;
 
   return (
     <>
@@ -28,7 +31,6 @@ export function Overview() {
           <h1>
             {greeting()}, {persona.owner.first}
           </h1>
-          <p>Here’s where {persona.business.name} stands, and the few things that would move it.</p>
         </div>
         <button className="btn ghost sm no-print" onClick={() => window.print()}>
           <Download size={15} aria-hidden="true" /> Report
@@ -44,7 +46,9 @@ export function Overview() {
           </span>
           <span className="notice-text">
             <b>{renewal.name}</b> renews {shortDate(renewal.renews).replace(/, \d{4}$/, '')}
-            {renewalHasGap ? ` with ${persona.gaps.length} open gaps.` : '. Update headcount and payroll first.'}
+            {renewalHasGap
+              ? ` · ${renewalGaps.length === 1 ? '1 thing' : `${renewalGaps.length} things`} it doesn’t cover`
+              : '. Update headcount and payroll first.'}
           </span>
           <span className="notice-cta">
             {renewalHasGap ? 'Compare quotes' : 'Review'} <ArrowRight size={15} aria-hidden="true" />
@@ -68,14 +72,11 @@ export function Overview() {
               <span className="x">×</span>
             </div>
             <div className="hero-copy">
-              <p className="lead">
-                {persona.business.name} is <b>{mult(value)}</b> as exposed as a typical {persona.business.peer}.
-              </p>
-              <p className="sub" style={{marginTop: 10}}>
+              <p className="sub">
                 <span className="pill pastel" style={{background: b.tone, marginRight: 8}}>
                   {b.label}
                 </span>
-                Higher than {pct}% of peers.
+                More exposed than {pct}% of similar companies
               </p>
             </div>
           </div>
@@ -84,7 +85,7 @@ export function Overview() {
 
         <section className="card s4 actions-card" aria-labelledby="h-act">
           <div>
-            <h2 id="h-act">Lower your number</h2>
+            <h2 id="h-act">Lower your risk</h2>
             <p className="goal-line">
               <span className="goal-pill num" aria-label={`From ${mult(value)} to ${mult(goal)}`}>
                 {mult(value)} <ArrowRight size={14} strokeWidth={2.5} aria-hidden="true" /> {mult(goal)}
@@ -104,9 +105,6 @@ export function Overview() {
                       {a.effort} · {a.cost}
                     </small>
                   </span>
-                  <span className="delta num" aria-label={`lowers your multiplier by ${actionImpact(persona, a.id).toFixed(2)}`}>
-                    −{actionImpact(persona, a.id).toFixed(2)}
-                  </span>
                 </button>
               );
             })}
@@ -118,10 +116,7 @@ export function Overview() {
 
         <section className="card s12" aria-labelledby="h-cov">
           <div className="head">
-            <div>
-              <h2 id="h-cov">Would your policies pay?</h2>
-              <p className="sub">Each bar is a typical bad event. Blue is what your policies would pay.</p>
-            </div>
+            <h2 id="h-cov">What you’re covered for</h2>
             <Link to="/coverage" className="link">
               Close gaps <ArrowRight size={15} aria-hidden="true" />
             </Link>
