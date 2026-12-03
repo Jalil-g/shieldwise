@@ -575,7 +575,7 @@ export function Coverage() {
       <header className="cv-cov-hello">
         <span className="cv-proto"><SparklesIcon size={13} /> Prototype · sample quotes</span>
         <h1>Compare coverage</h1>
-        <p>Your profile and policies are already on file. Tell us why you’re here and we’ll check {NINS} insurers and rank their quotes, best match first.</p>
+        <p>Answer one question and we’ll rank quotes from {NINS} insurers, best match first.</p>
         <ol className="cv-steps" aria-label="Progress">
           <li className="cv-on"><span className="cv-dot">1</span>Your business</li>
           <li className="cv-bar" aria-hidden="true" />
@@ -588,7 +588,7 @@ export function Coverage() {
         onSubmit={e => {e.preventDefault(); submit();}}>
         <div>
           <h2 className="h3">One question, then your quotes</h2>
-          <p className="sub">We already know your business and your policies, so you only need to tell us why you’re here.</p>
+          <p className="sub">Your business and policies are already on file.</p>
         </div>
 
         <fieldset className="cv-field cv-wide">
@@ -643,7 +643,7 @@ export function Coverage() {
             </div>
           )}
           {prof.reason === 'check' && (
-            <p className="cv-subq sub" style={{display: 'block'}}>We’ll look for gaps in what you have and tell you what to buy first.</p>
+            <p className="cv-subq sub" style={{display: 'block'}}>We’ll compare your policies with what businesses like yours carry.</p>
           )}
         </fieldset>
 
@@ -862,7 +862,7 @@ function ResultsView(props: ResultsProps) {
       <header className="cv-cov-hello">
         <span className="cv-proto"><SparklesIcon size={13} /> Prototype · sample quotes</span>
         <h1>Compare coverage</h1>
-        <p>We checked {nins} insurers against {prof.name} and ranked their quotes. Your best match is first, then the next two.</p>
+        <p>{nins} insurers checked for {prof.name}. Best match first.</p>
         <ol className="cv-steps" aria-label="Progress">
           <li className="cv-done"><span className="cv-dot">1</span>Your business</li>
           <li className="cv-bar" aria-hidden="true" />
@@ -924,7 +924,7 @@ function ResultsView(props: ResultsProps) {
             <span className="cv-chip" style={{background: p.tone}}>{iconFor(p.icon)}</span>
             <span>
               <b>{p.name}</b>
-              <small>{tabNote(p)} · {p.quotes.length} quotes</small>
+              <small>{tabNote(p)}</small>
             </span>
           </button>
         ))}
@@ -1062,7 +1062,6 @@ function ResultsView(props: ResultsProps) {
                   </span>
                   {!r.blocked && <ScoreRing v={r.score} />}
                 </div>
-                <span className="cv-ill2">Illustrative quote</span>
                 <div className="cv-who">
                   <Mono q={r.q} />
                   <div style={{flex: 1}}>
